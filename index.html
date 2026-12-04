@@ -17,6 +17,8 @@ h2{font-size:19px;margin:0 0 14px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
 @media (max-width:760px){.two{grid-template-columns:1fr}}
 .big{font-size:40px;font-weight:600;line-height:1.1}
+.mapstats{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;margin-top:14px}
+.outmap{margin-top:14px;border:1px dashed var(--border);border-radius:12px;padding:10px 14px}
 .muted{color:var(--text2);font-size:14px}.faint{color:var(--text3);font-size:13px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;font-family:inherit}
@@ -55,10 +57,9 @@ footer{color:var(--text3);font-size:12px;text-align:center;margin-top:24px}
 <p class="summary" id="summary"></p>
 
 <section><h2>城市地图</h2>
-<div class="two"><div id="map"></div>
-<div style="display:flex;flex-direction:column;gap:10px;justify-content:center">
-<div class="big" id="total"></div><div class="muted" id="sub"></div><div class="faint" id="citycounts"></div><div class="faint">点地图上的城市可以筛选收藏墙。</div>
-</div></div></section>
+<div id="map"></div>
+<div class="mapstats"><div class="big" id="total"></div><div class="muted" id="sub"></div><div class="faint" id="citycounts"></div><div class="faint">点地图上的城市可以筛选收藏墙。</div></div>
+<div class="outmap" id="outmap"></div></section>
 
 <section><h2>收藏墙</h2>
 <div class="toolbar"><div class="seg" id="seg"></div><div class="seg" id="seg2"></div><input type="text" class="search" id="q" placeholder="搜索名称、地标、画面……"></div>
@@ -104,29 +105,45 @@ function countryZh(k){var n=NEW_CITIES[k];return n?n.c:"意大利"}
 function imgSrc(m){if(IMG[m.id])return IMG[m.id];if(m.img)return "img/"+m.img;return ""}
 function statusText(s){return s==="collected"?"已收集":s==="wishlist"?"待收集":"已停产"}
 
+var MAP_OUTLINE=["M44 390 L55 502 L55 546 L122 559 L146 572 L172 554 L231 554 L291 497 L343 432 L369 406 L367 387 L393 377 L426 382 L468 374 L494 364 L546 361 L554 374 L572 398 L598 411 L624 421 L650 437 L689 468 L702 481 L705 497 L694 517 L707 507 L718 497 L702 481 L715 468 L728 460 L764 458 L741 447 L715 434 L689 419 L668 411 L650 406 L624 377 L608 341 L606 328 L640 322 L650 325 L689 364 L728 390 L780 416 L793 442 L801 468 L819 494 L832 520 L871 546 L884 559 L858 551 L850 533 L871 520 L897 520 L910 507 L910 481 L910 494 L910 507 L910 481 L910 455 L910 447 L910 437 L910 437 L910 416 L910 390 L910 369 L910 343 L910 328 L910 304 L910 296 L910 302 L910 325 L910 260 L910 208 L910 169 L910 130 L910 78 L910 26 L910 0 L910 0 L910 0 L910 0 L910 0 L910 0 L910 0 L910 0 L910 0 L910 0 L871 0 L845 0 L832 0 L793 0 L767 0 L741 13 L715 39 L663 65 L624 65 L616 57 L598 39 L572 26 L559 18 L533 26 L497 26 L497 65 L507 78 L533 91 L507 109 L468 112 L416 120 L377 161 L351 179 L328 185 L286 221 L239 224 L247 244 L161 250 L234 281 L252 307 L255 351 L252 377 L229 380 L182 377 L130 372 L78 372 Z","M138 205 L182 200 L195 190 L239 187 L286 182 L320 177 L330 140 L309 130 L286 117 L273 91 L247 78 L234 52 L221 26 L195 0 L169 0 L143 0 L156 26 L130 39 L143 65 L161 78 L195 104 L208 122 L169 130 L148 156 L156 169 L169 182 Z","M23 164 L39 169 L78 169 L127 153 L130 130 L125 109 L140 91 L117 73 L91 70 L65 78 L39 91 L26 104 L23 143 Z","M611 530 L624 515 L650 517 L676 515 L692 525 L676 546 L650 551 L619 546 Z","M499 494 L507 468 L515 442 L533 437 L541 455 L533 481 L520 497 Z","M510 432 L515 416 L520 395 L533 390 L533 403 L528 421 Z"];
+var MAP_POINTS=[{k:"pisa",x:556,y:371,dx:542,dy:384,n:5,c:"意大利",label:"比萨",tax:542,tay:410,a:"middle",ll:null},{k:"padova",x:595,y:327,dx:591,dy:327,n:2,c:"意大利",label:"帕多瓦",tax:515,tay:284,a:"end",ll:[[591,320],[515,280]]},{k:"venezia",x:606,y:327,dx:611,dy:326,n:6,c:"意大利",label:"威尼斯",tax:611,tay:285,a:"middle",ll:null},{k:"tivoli",x:619,y:417,dx:633,dy:435,n:2,c:"意大利",label:"蒂沃利",tax:654,tay:419,a:"start",ll:null},{k:"milano",x:525,y:326,dx:525,dy:326,n:12,c:"意大利",label:"米兰",tax:525,tay:307,a:"middle",ll:null},{k:"roma",x:611,y:419,dx:611,dy:432,n:15,c:"意大利",label:"罗马",tax:611,tay:461,a:"middle",ll:null},{k:"firenze",x:578,y:370,dx:584,dy:366,n:13,c:"意大利",label:"佛罗伦萨",tax:584,tay:301,a:"middle",ll:[[584,353],[600,340],[600,303]]},{k:"vaticano",x:610,y:419,dx:588,dy:410,n:9,c:"梵蒂冈",label:"梵蒂冈",tax:548,tay:439,a:"middle",ll:null},{k:"barcelona",x:342,y:432,dx:342,dy:432,n:23,c:"西班牙",label:"巴塞罗那",tax:342,tay:461,a:"middle",ll:null},{k:"madrid",x:190,y:457,dx:197,dy:452,n:4,c:"西班牙",label:"马德里",tax:212,tay:456,a:"start",ll:null},{k:"aranjuez",x:192,y:467,dx:197,dy:472,n:1,c:"西班牙",label:"阿兰胡埃斯",tax:209,tay:476,a:"start",ll:null},{k:"avila",x:164,y:451,dx:158,dy:450,n:1,c:"西班牙",label:"阿维拉",tax:146,tay:470,a:"end",ll:null},{k:"el-escorial",x:178,y:453,dx:177,dy:457,n:1,c:"西班牙",label:"埃斯科里亚尔",tax:150,tay:492,a:"end",ll:[[177,457],[150,488]]},{k:"sevilla",x:131,y:536,dx:131,dy:536,n:9,c:"西班牙",label:"塞维利亚",tax:112,tay:544,a:"end",ll:null},{k:"granada",x:192,y:541,dx:192,dy:541,n:14,c:"西班牙",label:"格拉纳达",tax:211,tay:545,a:"start",ll:null},{k:"ronda",x:152,y:553,dx:152,dy:553,n:2,c:"西班牙",label:"龙达",tax:182,tay:520,a:"middle",ll:[[152,546],[181,526]]},{k:"malaga",x:171,y:553,dx:171,dy:553,n:1,c:"西班牙",label:"马拉加",tax:171,tay:575,a:"middle",ll:null},{k:"cadiz",x:122,y:558,dx:122,dy:558,n:1,c:"西班牙",label:"加的斯",tax:122,tay:580,a:"middle",ll:null},{k:"segovia",x:179,y:444,dx:177,dy:437,n:2,c:"西班牙",label:"塞戈维亚",tax:145,tay:424,a:"middle",ll:null},{k:"girona",x:359,y:417,dx:359,dy:417,n:2,c:"西班牙",label:"赫罗纳",tax:372,tay:421,a:"start",ll:null},{k:"toledo",x:181,y:472,dx:177,dy:477,n:4,c:"西班牙",label:"托莱多",tax:177,tay:502,a:"middle",ll:null},{k:"mallorca",x:355,y:479,dx:355,dy:479,n:2,c:"西班牙",label:"马略卡",tax:355,tay:502,a:"middle",ll:null},{k:"salamanca",x:139,y:443,dx:139,dy:443,n:2,c:"西班牙",label:"萨拉曼卡",tax:126,tay:447,a:"end",ll:null},{k:"burgos",x:190,y:407,dx:190,dy:407,n:2,c:"西班牙",label:"布尔戈斯",tax:190,tay:394,a:"middle",ll:null},{k:"paris",x:347,y:238,dx:347,dy:238,n:2,c:"法国",label:"巴黎",tax:347,tay:225,a:"middle",ll:null},{k:"lyon",x:412,y:318,dx:412,dy:318,n:2,c:"法国",label:"里昂",tax:412,tay:341,a:"middle",ll:null},{k:"saint-emilion",x:282,y:341,dx:282,dy:341,n:2,c:"法国",label:"圣埃米利永",tax:282,tay:328,a:"middle",ll:null},{k:"reims",x:391,y:227,dx:391,dy:227,n:1,c:"法国",label:"兰斯",tax:403,tay:231,a:"start",ll:null},{k:"maintenon",x:327,y:245,dx:327,dy:245,n:1,c:"法国",label:"曼特农",tax:315,tay:249,a:"end",ll:null},{k:"provence",x:428,y:376,dx:428,dy:376,n:1,c:"法国",label:"普罗旺斯",tax:428,tay:364,a:"middle",ll:null},{k:"la-spezia",x:541,y:361,dx:541,dy:361,n:2,c:"意大利",label:"拉斯佩齐亚",tax:522,tay:379,a:"end",ll:null},{k:"lucca",x:559,y:368,dx:561,dy:360,n:3,c:"意大利",label:"卢卡",tax:478,tay:402,a:"end",ll:[[561,360],[478,398]]},{k:"pompei",x:663,y:448,dx:678,dy:456,n:5,c:"意大利",label:"庞贝",tax:678,tay:482,a:"middle",ll:null},{k:"napoli",x:657,y:446,dx:649,dy:430,n:2,c:"意大利",label:"那不勒斯",tax:605,tay:475,a:"middle",ll:[[649,437],[653,464]]},{k:"ercolano",x:659,y:447,dx:659,dy:447,n:1,c:"意大利",label:"赫库兰尼姆",tax:615,tay:491,a:"middle",ll:null},{k:"assisi",x:614,y:388,dx:623,dy:390,n:3,c:"意大利",label:"阿西西",tax:637,tay:394,a:"start",ll:null},{k:"genova",x:518,y:353,dx:518,dy:353,n:2,c:"意大利",label:"热那亚",tax:505,tay:361,a:"end",ll:null},{k:"bologna",x:581,y:351,dx:589,dy:343,n:2,c:"意大利",label:"博洛尼亚",tax:576,tay:350,a:"end",ll:null},{k:"siena",x:581,y:382,dx:575,dy:388,n:4,c:"意大利",label:"锡耶纳",tax:658,tay:436,a:"start",ll:[[575,388],[658,432]]},{k:"torino",x:486,y:336,dx:486,dy:336,n:6,c:"意大利",label:"都灵",tax:469,tay:340,a:"end",ll:null},{k:"perugia",x:608,y:387,dx:603,dy:385,n:2,c:"意大利",label:"佩鲁贾",tax:616,tay:413,a:"start",ll:null},{k:"verona",x:572,y:327,dx:572,dy:315,n:4,c:"意大利",label:"维罗纳",tax:572,tay:286,a:"middle",ll:[[572,306],[572,290]]},{k:"san-gimignano",x:573,y:378,dx:560,dy:376,n:2,c:"意大利",label:"圣吉米尼亚诺",tax:520,tay:425,a:"middle",ll:null},{k:"taormina",x:684,y:524,dx:684,dy:524,n:2,c:"意大利",label:"陶尔米纳",tax:697,tay:528,a:"start",ll:null},{k:"siracusa",x:684,y:544,dx:684,dy:544,n:2,c:"意大利",label:"锡拉库萨",tax:697,tay:548,a:"start",ll:null},{k:"agrigento",x:639,y:538,dx:639,dy:538,n:2,c:"意大利",label:"阿格里真托",tax:639,tay:561,a:"middle",ll:null},{k:"san-marino",x:610,y:366,dx:610,dy:366,n:1,c:"圣马力诺",label:"圣马力诺",tax:622,tay:370,a:"start",ll:null},{k:"santiago",x:64,y:393,dx:64,dy:393,n:2,c:"西班牙",label:"圣地亚哥",tax:64,tay:380,a:"middle",ll:null},{k:"cordoba",x:162,y:523,dx:162,dy:523,n:1,c:"西班牙",label:"科尔多瓦",tax:150,tay:519,a:"end",ll:null},{k:"chillon",x:466,y:301,dx:466,dy:301,n:2,c:"瑞士",label:"西庸城堡",tax:453,tay:305,a:"end",ll:null},{k:"montbeliard",x:463,y:273,dx:463,dy:273,n:2,c:"法国",label:"蒙贝利亚尔",tax:463,tay:260,a:"middle",ll:null}];
+var MAP_OUT=[{k:"canarias",n:1,c:"西班牙"},{k:"abu-dhabi",n:3,c:"阿联酋"}];
 $("summary").textContent="2026 年 7 月意大利之旅收集的 "+glass.length+" 枚玻璃冰箱贴，外加 "+others.length+" 枚其他材质的冰箱贴；另有待收集 "+wishN+" 枚、已停产 "+discN+" 枚。点任意一枚，打开它的专题。";
-$("total").textContent=glass.length+" 枚";
-$("sub").textContent="8 座城市的玻璃冰箱贴 · 另有 "+others.length+" 枚其他材质 · 待收集 "+wishN+" 枚";
-$("citycounts").textContent=CITIES.map(function(c){return c.zh+" "+(counts[c.key]||0)}).join(" · ");
+$("total").textContent=MAGNETS.length+" 枚";
+$("sub").textContent="已收集 "+collN+" · 待收集 "+wishN+" · 已停产 "+discN;
+var ctot={};MAP_POINTS.concat(MAP_OUT).forEach(function(p){ctot[p.c]=(ctot[p.c]||0)+p.n});
+$("citycounts").textContent=["意大利","西班牙","法国","梵蒂冈","阿联酋","瑞士","圣马力诺"].map(function(c){return c+" "+(ctot[c]||0)}).join(" · ")+" · 其他材质 "+others.length;
 
 var NS="http://www.w3.org/2000/svg";
 function svg(tag,a){var e=document.createElementNS(NS,tag);for(var k in a)e.setAttribute(k,a[k]);return e}
 function drawMap(){
-  var order=["milano","padova","venezia","firenze","pisa","roma","vaticano","tivoli"];
-  var pts=order.map(function(k){return CITIES.filter(function(c){return c.key===k})[0]});
-  var s=svg("svg",{viewBox:"0 0 560 340",width:"100%",style:"display:block"});
-  s.appendChild(svg("path",{d:"M90 30 C150 20 240 30 300 40 L420 40 C440 80 400 110 360 120 C330 150 320 190 360 220 C400 250 470 260 500 300 L470 320 C420 300 360 320 320 310 C270 280 220 220 180 190 C150 160 120 120 90 100 Z",fill:"var(--fill)",stroke:"var(--border)","stroke-width":"1"}));
-  for(var i=0;i<pts.length-1;i++)s.appendChild(svg("line",{x1:pts[i].x,y1:pts[i].y,x2:pts[i+1].x,y2:pts[i+1].y,stroke:"var(--strong)","stroke-width":"1","stroke-dasharray":"4 4"}));
-  pts.forEach(function(c){
-    var on=state.city===c.key, r=8+Math.min(counts[c.key]||0,13);
+  var s=svg("svg",{viewBox:"0 0 910 598",width:"100%",style:"display:block"});
+  MAP_OUTLINE.forEach(function(d){s.appendChild(svg("path",{d:d,fill:"var(--fill)",stroke:"var(--border)","stroke-width":"1"}))});
+  MAP_POINTS.forEach(function(p){
+    var on=state.city===p.k, r=5+Math.min(p.n,8);
+    if(p.ll)s.appendChild(svg("polyline",{points:p.ll.map(function(q){return q[0]+","+q[1]}).join(" "),fill:"none",stroke:"var(--strong)","stroke-width":"1"}));
+    if(p.dx!==p.x||p.dy!==p.y){
+      s.appendChild(svg("line",{x1:p.dx,y1:p.dy,x2:p.x,y2:p.y,stroke:"var(--strong)","stroke-width":"1"}));
+      s.appendChild(svg("circle",{cx:p.x,cy:p.y,r:2,fill:"var(--strong)"}));
+    }
     var g=svg("g",{style:"cursor:pointer"});
-    g.appendChild(svg("circle",{cx:c.x,cy:c.y,r:r,fill:"var(--accent)",opacity:on?0.9:0.35}));
-    var t1=svg("text",{x:c.x,y:c.y-r-6,"text-anchor":"middle",fill:"var(--text)","font-size":"13","font-weight":on?600:400});t1.textContent=c.zh;g.appendChild(t1);
-    var t2=svg("text",{x:c.x,y:c.y+4,"text-anchor":"middle",fill:"var(--text)","font-size":"11"});t2.textContent=counts[c.key]||0;g.appendChild(t2);
-    g.addEventListener("click",function(){setCity(on?"all":c.key)});
+    var ti=svg("title",{});ti.textContent=cityName(p.k)+" · "+p.n+" 枚";g.appendChild(ti);
+    g.appendChild(svg("circle",{cx:p.dx,cy:p.dy,r:r,fill:"var(--accent)",opacity:on?0.9:0.35}));
+    var t1=svg("text",{x:p.tax,y:p.tay,"text-anchor":p.a,fill:"var(--text)","font-size":"12","font-weight":on?600:400});t1.textContent=p.label;g.appendChild(t1);
+    var t2=svg("text",{x:p.dx,y:p.dy+4,"text-anchor":"middle",fill:"var(--text)","font-size":"11"});t2.textContent=p.n;g.appendChild(t2);
+    g.addEventListener("click",function(){setCity(state.city===p.k?"all":p.k)});
     s.appendChild(g);
   });
   $("map").innerHTML="";$("map").appendChild(s);
+  var om=$("outmap");om.innerHTML="";
+  om.appendChild(el("div",{cls:"faint",text:"地图范围外的城市（欧洲以外）："}));
+  var row=el("div",{cls:"seg",style:"margin-top:6px"});
+  MAP_OUT.forEach(function(p){
+    var b=el("button",{cls:state.city===p.k?"on":""},[cityName(p.k),el("span",{text:String(p.n)})]);
+    b.addEventListener("click",function(){setCity(state.city===p.k?"all":p.k)});
+    row.appendChild(b);
+  });
+  om.appendChild(row);
 }
 function drawSeg(){
   var opts=[{v:"all",l:"全部",n:MAGNETS.length}].concat(CITIES.map(function(c){return{v:c.key,l:c.zh,n:counts[c.key]||0}})).concat([{v:"other",l:"其他",n:others.length}]);
