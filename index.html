@@ -155,7 +155,7 @@ function drawSeg2(){
   var seg=$("seg2");seg.innerHTML="";
   opts.forEach(function(o){var b=el("button",{cls:state.status===o.v?"on":""},[o.l,el("span",{text:String(o.n)})]);b.addEventListener("click",function(){setStatus(o.v)});seg.appendChild(b)});
 }
-function setStatus(s){state.status=s;drawSeg2();drawWall()}
+function setStatus(s){state.status=state.status===s?"all":s;drawSeg2();drawWall()}
 function tile(m){
   var src=imgSrc(m);
   var d=el("div",{cls:"tile"+(m.id===state.sel?" on":"")},[
@@ -200,7 +200,7 @@ function drawWish(){
 function drawWseg(){
   var opts=[{v:"all",l:"全部",n:wishN+discN},{v:"wishlist",l:"待收集",n:wishN},{v:"discontinued",l:"已停产",n:discN}];
   var seg=$("wseg");seg.innerHTML="";
-  opts.forEach(function(o){var b=el("button",{cls:wstatus===o.v?"on":""},[o.l,el("span",{text:String(o.n)})]);b.addEventListener("click",function(){wstatus=o.v;drawWseg();drawWish()});seg.appendChild(b)});
+  opts.forEach(function(o){var b=el("button",{cls:wstatus===o.v?"on":""},[o.l,el("span",{text:String(o.n)})]);b.addEventListener("click",function(){wstatus=wstatus===o.v?"all":o.v;drawWseg();drawWish()});seg.appendChild(b)});
 }
 function idx(){for(var i=0;i<MAGNETS.length;i++)if(MAGNETS[i].id===state.sel)return i;return 0}
 function fieldValue(k){var my=notes[state.sel]||{};return my[k]!=null?my[k]:(k==="trip"?DEFAULT_TRIP:"")}
@@ -234,7 +234,7 @@ function drawDetail(){
 }
 function setField(k,v){notes[state.sel]=notes[state.sel]||{};notes[state.sel][k]=v;msg(save())}
 function msg(ok){$("savemsg").textContent=ok?"填写内容会保存在这台设备的浏览器里（不会上传）。":"当前浏览器无法保存，刷新后内容会丢失。"}
-function setCity(c){state.city=c;drawMap();drawSeg();drawWall()}
+function setCity(c){state.city=state.city===c?"all":c;drawMap();drawSeg();drawWall()}
 function open(id){state.sel=id;drawWall();drawDetail();$("detail").scrollIntoView({behavior:"smooth",block:"start"})}
 function step(d){var n=(idx()+d+MAGNETS.length)%MAGNETS.length;state.sel=MAGNETS[n].id;drawWall();drawDetail()}
 $("q").addEventListener("input",function(e){state.q=e.target.value;drawWall()});
