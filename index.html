@@ -173,7 +173,7 @@ function tile(m){
 }
 function drawWall(){
   var s=state.q.trim().toLowerCase();
-  var shown=MAGNETS.filter(function(m){if(state.city!=="all"&&m.city!==state.city)return false;if(state.status!=="all"&&m.status!==state.status)return false;if(!s)return true;return (m.zh+m.it+m.place+m.scene+m.series+cityName(m.city)+countryZh(m.city)).toLowerCase().indexOf(s)>=0});
+  var shown=MAGNETS.filter(function(m){if(state.city!=="all"&&m.city!==state.city)return false;if(state.status!=="all"&&m.status!==state.status)return false;if(!s)return true;return (m.zh+m.it+m.place+m.scene+m.series+cityName(m.city)+(m.city==="vaticano"?"梵蒂冈":m.city==="other"?"":countryZh(m.city))).toLowerCase().indexOf(s)>=0});
   var w=$("wall");w.innerHTML="";
   if(!shown.length)w.appendChild(el("div",{cls:"empty",text:"没有找到匹配的冰箱贴。"}));
   shown.forEach(function(m){w.appendChild(tile(m))});
