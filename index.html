@@ -146,7 +146,10 @@ function drawMap(){
   om.appendChild(row);
 }
 function drawSeg(){
-  var opts=[{v:"all",l:"全部",n:MAGNETS.length}].concat(CITIES.map(function(c){return{v:c.key,l:c.zh,n:counts[c.key]||0}})).concat([{v:"other",l:"其他",n:others.length}]);
+  var tot={};MAGNETS.forEach(function(m){tot[m.city]=(tot[m.city]||0)+1});
+  var keys=Object.keys(tot).filter(function(k){return k!=="other"});
+  keys.sort(function(a,b){return (counts[b]||0)-(counts[a]||0)||tot[b]-tot[a]||cityZh(a).localeCompare(cityZh(b),"zh")});
+  var opts=[{v:"all",l:"全部",n:MAGNETS.length}].concat(keys.map(function(k){return{v:k,l:cityZh(k),n:counts[k]||0}})).concat([{v:"other",l:"其他",n:others.length}]);
   var seg=$("seg");seg.innerHTML="";
   opts.forEach(function(o){var b=el("button",{cls:state.city===o.v?"on":""},[o.l,el("span",{text:String(o.n)})]);b.addEventListener("click",function(){setCity(o.v)});seg.appendChild(b)});
 }
