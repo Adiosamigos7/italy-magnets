@@ -68,7 +68,7 @@ h2{font-size:19px;margin:0 0 14px}
 .sheet-thumbs{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0 8px;padding-bottom:2px;scrollbar-width:none;-ms-overflow-style:none}
 .sheet-thumbs::-webkit-scrollbar,.sheet-spots::-webkit-scrollbar,.map-legend::-webkit-scrollbar,.map-regions::-webkit-scrollbar,.seg-cities::-webkit-scrollbar{display:none}
 .sheet-item{flex:0 0 68px;cursor:pointer;text-align:center}
-.sheet-item img,.sheet-item .s-nopic{width:64px;height:64px;border-radius:10px;object-fit:cover;display:block;margin:0 auto;background:var(--fill);border:1px solid var(--border)}
+.sheet-item img,.sheet-item .s-nopic{width:64px;height:64px;border-radius:10px;object-fit:contain;display:block;margin:0 auto;background:var(--fill);border:1px solid var(--border)}
 .sheet-item .s-nopic{display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text3)}
 .sheet-item .s-name{font-size:11px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
 .sheet-item .s-dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:3px;vertical-align:middle}
@@ -109,7 +109,7 @@ input[type=text],textarea{width:100%;padding:9px 12px;border-radius:9px;border:1
 .tile{cursor:pointer;border:1px solid var(--border);border-radius:16px;padding:10px;background:var(--card);transition:transform .12s}
 .tile:hover{transform:translateY(-2px)}
 .tile.on{border-color:var(--focus);box-shadow:0 0 0 1px var(--focus)}
-.tile img,.thumb{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;background:var(--fill)}
+.tile img,.thumb{display:block;width:100%;aspect-ratio:1/1;object-fit:contain;border-radius:12px;background:var(--fill)}
 .tile .n{margin-top:8px;font-size:14px;font-weight:600}.tile .i{color:var(--text2);font-size:12px}.tile .c{color:var(--text3);font-size:12px;margin-top:2px}
 .st{display:inline-block;font-size:11px;line-height:1.5;padding:1px 8px;border-radius:999px;border:1px solid currentColor;margin-top:6px}
 .st-collected{color:var(--c-full)}.st-wishlist{color:var(--c-wish)}.st-discontinued{color:var(--c-disc)}
@@ -123,6 +123,12 @@ h3{font-size:16px;margin:20px 0 4px}
 .btn-sm{padding:5px 11px;font-size:12px;border-radius:999px}
 .props{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:0}
 .props dt{color:var(--text3);font-size:13px;white-space:nowrap}.props dd{margin:0;font-size:14px}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pill-link{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:1.4;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:var(--bg);color:var(--text);text-decoration:none;transition:border-color .12s,color .12s}
+.pill-link:hover{border-color:var(--accent);color:var(--accent)}
+.pill-map{border-color:color-mix(in srgb,var(--accent) 45%,var(--border));color:var(--accent)}
+.pill-xhs{border-color:color-mix(in srgb,var(--c-disc) 45%,var(--border));color:var(--c-disc)}
+.pill-xhs:hover{border-color:var(--c-disc);color:var(--c-disc)}
 .cardrow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-top:12px}
 .cardrow img{width:100px;max-width:35%;border-radius:8px;border:1px solid var(--border);display:block}
 ul.hl{margin:0;padding-left:20px}ul.hl li{margin:4px 0}
@@ -175,7 +181,7 @@ footer{color:var(--text3);font-size:12px;text-align:center;margin-top:24px}
 <section><h2>待收集</h2><p class="muted" id="wishsub"></p><div class="toolbar"><div class="seg" id="wseg"></div></div><div id="wish"></div></section>
 
 <section id="detail"><h2 id="dtitle"></h2>
-<div class="toolbar" style="margin-bottom:12px"><button class="btn" id="prev">← 上一枚</button><button class="btn" id="next">下一枚 →</button><a class="btn" id="dgmaps" target="_blank" rel="noopener noreferrer">📍 在 Google Maps 打开 ↗</a><span class="faint" id="pos"></span></div>
+<div class="toolbar" style="margin-bottom:12px"><button class="btn" id="prev">← 上一枚</button><button class="btn" id="next">下一枚 →</button><a class="btn" id="dgmaps" target="_blank" rel="noopener noreferrer">📍 Google Maps 导航 ↗</a><a class="btn" id="dxhs" target="_blank" rel="noopener noreferrer">📕 小红书帖子 ↗</a><span class="faint" id="pos"></span></div>
 <div class="two"><div><div style="max-width:340px"><img class="thumb" id="dimg" alt="" style="border-radius:16px"><div class="faint" id="dnoimg" style="display:none;margin-top:8px">暂无图片</div></div><div class="cardrow" id="dcard"></div></div>
 <dl class="props" id="dprops"></dl></div></section>
 
@@ -582,13 +588,204 @@ function drawWseg(){
   var seg=$("wseg");seg.innerHTML="";
   opts.forEach(function(o){var b=el("button",{cls:wstatus===o.v?"on":""},[o.l,el("span",{text:String(o.n)})]);b.addEventListener("click",function(){wstatus=wstatus===o.v?"all":o.v;drawWseg();drawWish()});seg.appendChild(b)});
 }
+var XHS_POSTS={
+  "6651d14d000000000f00fe54":"司北 182 款图鉴",
+  "682332c3000000002100c2ab":"意大利 Fusart 图鉴",
+  "6878a9c5000000001c0360c3":"司北想要 / 绝版清单",
+  "692eb9d2000000001e0231ac":"司北绝版 / 补充帖",
+  "69554adc000000001e0161de":"西班牙官方店实拍",
+  "69f773bb000000003601c17f":"阿尔罕布拉宫购贴帖",
+  "690b92f40000000005001fe2":"马德里王宫购贴帖",
+  "69bfe3ee000000001a026622":"马德里赤足女修道院帖",
+  "67a9880a000000002803474a":"西班牙小城收集帖",
+  "6850fa6b000000002202c6ce":"萨拉曼卡免票购贴帖",
+  "6660c39e000000000d00c8c9":"托莱多购贴攻略",
+  "69723d64000000001a035fed":"法国在售 15 款合集",
+  "69ea31bd000000001a035399":"里昂富维耶购贴攻略",
+  "6910cd8b0000000005002be5":"佛罗伦萨购贴攻略",
+  "66cb33e1000000001d01ba79":"庞贝 / 那不勒斯 / 西西里攻略",
+  "6a52990a000000000c033c00":"我的比萨购贴帖",
+  "6a1977c000000000350326dd":"比萨 Tm Shop 购贴帖"
+};
+var MAPS_LIST={
+  2:["蒙贝利亚尔城堡","Château Montbéliard Wurtemberg",[]],
+  3:["巴特罗之家","Casa Batlló, Barcelona",["6651d14d000000000f00fe54"],[["米拉之家商店(可买此款)","La Pedrera - Casa Milà, Barcelona"]]],
+  4:["龙达斗牛场","Bullring of the Royal Cavalry of Ronda",["692eb9d2000000001e0231ac"]],
+  5:["加的斯大教堂","Catedral de Cádiz",["67a9880a000000002803474a"]],
+  6:["白色圣玛利亚教堂礼品店(免票)","Sinagoga de Santa María La Blanca, Toledo",["6660c39e000000000d00c8c9"]],
+  7:["加泰罗尼亚音乐宫","Palau de la Música Catalana, Barcelona",["6878a9c5000000001c0360c3"]],
+  8:["米拉之家官方礼品店","La Pedrera - Casa Milà, Barcelona",["69554adc000000001e0161de"]],
+  9:["桂尔公园官方礼品店","Park Güell, Barcelona",["69554adc000000001e0161de"]],
+  10:["圣家堂官方礼品店","Basilica of the Sagrada Familia, Barcelona",["69554adc000000001e0161de"]],
+  11:["阿尔罕布拉宫","Alhambra, Granada",["69f773bb000000003601c17f","6651d14d000000000f00fe54"],[["阿宫城内官方书店","Alhambra Bookstore, Granada"]]],
+  13:["马德里王宫商店(需门票)","Royal Palace of Madrid",["690b92f40000000005001fe2"]],
+  14:["鹦鹉公园 Loro Parque","Loro Parque, Tenerife",["692eb9d2000000001e0231ac"]],
+  18:["布尔戈斯大教堂","Burgos Cathedral",["67a9880a000000002803474a"],[["拉斯韦尔加斯修道院","The Huelgas Monastery, Burgos"]]],
+  20:["格列柯博物馆商店","Museo de El Greco, Toledo",["6660c39e000000000d00c8c9"]],
+  24:["巴黎圣母院","Notre-Dame Cathedral of Paris",["69723d64000000001a035fed"]],
+  25:["蒙马特圣心堂","Basilique du Sacré-Cœur de Montmartre, Paris",["69723d64000000001a035fed"]],
+  28:["富维耶教堂店","Boutiques de Fourvière, Lyon",["69ea31bd000000001a035399","69723d64000000001a035fed"]],
+  29:["里昂高卢-罗马剧场博物馆","Gallo-Roman Museum of Lyon-Fourvière",["69723d64000000001a035fed"]],
+  31:["圣埃美隆游客中心","Office de Tourisme du Grand Saint-Émilionnais",["69723d64000000001a035fed"]],
+  34:["佛罗伦萨旧宫书店(免票)","Palazzo Vecchio, Florence",["6910cd8b0000000005002be5"]],
+  35:["百花大教堂博物馆书店(免票)","Opera del Duomo Museum, Florence",["6910cd8b0000000005002be5"]],
+  37:["学院美术馆书店","Galleria dell'Accademia di Firenze",["6910cd8b0000000005002be5"]],
+  38:["乌菲兹美术馆商店","Uffizi Galleries, Florence",["6910cd8b0000000005002be5"]],
+  39:["庞贝 Antiquarium 楼顶商店","Antiquarium di Pompei",["66cb33e1000000001d01ba79"]],
+  40:["马尼亚切城堡售票处","Castello Maniace, Syracuse",["66cb33e1000000001d01ba79"]],
+  41:["陶尔米纳古希腊剧院顶上书店","Teatro Antico di Taormina",["66cb33e1000000001d01ba79"]],
+  42:["斯福尔扎城堡","Sforzesco Castle, Milan",["682332c3000000002100c2ab"]],
+  43:["最后的晚餐博物馆","Leonardo's Last Supper Museum, Milan",["682332c3000000002100c2ab"]],
+  44:["科雷尔美术馆","Correr Museum, Venice",["682332c3000000002100c2ab"]],
+  45:["威尼斯凤凰歌剧院","Teatro La Fenice, Venice",["682332c3000000002100c2ab"]],
+  46:["博尔盖塞美术馆","Galleria Borghese, Rome",["682332c3000000002100c2ab"]],
+  47:["罗马圣天使堡","Castel Sant'Angelo, Rome",["682332c3000000002100c2ab"]],
+  48:["博洛尼亚游客中心 IAT","Bologna Welcome - Official Tourist Office (IAT), Bologna",["682332c3000000002100c2ab"]],
+  49:["奇迹广场塔北礼品店","Piazza del Duomo, Pisa",["6a52990a000000000c033c00","682332c3000000002100c2ab"],[["比萨 Tm Shop","Tm Shop, Via Cardinale Pietro Maffi 35, Pisa"]]],
+  51:["都灵皇宫商店","Royal Palace of Turin",["692eb9d2000000001e0231ac","682332c3000000002100c2ab"]],
+  52:["维纳利亚王宫","Reggia di Venaria",["682332c3000000002100c2ab"]],
+  53:["斯卡拉歌剧院","Teatro alla Scala, Milan",["682332c3000000002100c2ab"],[["米兰大教堂商店(可买)","Duomo di Milano"]]],
+  54:["帕拉第奥大会堂","Palladian Basilica, Vicenza",["682332c3000000002100c2ab"]],
+  55:["安托内利尖塔","Mole Antonelliana, Turin",["682332c3000000002100c2ab"],[["都灵皇宫商店(可买)","Royal Palace of Turin"]]],
+  56:["都灵中世纪村","Borgo Medievale, Turin",["682332c3000000002100c2ab"]],
+  57:["苏佩尔加大教堂","Basilica of Superga, Turin",["682332c3000000002100c2ab"]],
+  58:["埃马努埃莱二世长廊","Galleria Vittorio Emanuele II, Milan",["682332c3000000002100c2ab"],[["米兰大教堂商店(可买)","Duomo di Milano"]]],
+  59:["维罗纳古堡博物馆","Castelvecchio Museum, Verona",["682332c3000000002100c2ab"]],
+  60:["维罗纳竞技场","Arena di Verona",["6878a9c5000000001c0360c3","682332c3000000002100c2ab"]],
+  61:["热那亚灯塔","Lanterna di Genova",["682332c3000000002100c2ab"]],
+  62:["拉斯佩齐亚圣乔治城堡","Castello San Giorgio, La Spezia",["682332c3000000002100c2ab"]],
+  63:["卢卡圆形剧场广场","Piazza dell'Anfiteatro, Lucca",["682332c3000000002100c2ab"]],
+  66:["圣吉米尼亚诺水井广场","Piazza della Cisterna, San Gimignano",["682332c3000000002100c2ab"]],
+  67:["阿西西圣方济各大教堂","Papal Basilica and Sacred Convent of Saint Francis in Assisi",["682332c3000000002100c2ab"]],
+  68:["圣马力诺共和国宫","Public Palace of the Republic of San Marino",["682332c3000000002100c2ab"]],
+  69:["蒂沃利埃斯特别墅","Villa d'Este, Tivoli",["682332c3000000002100c2ab"]],
+  70:["蒂沃利哈德良别墅","Villa Adriana, Tivoli",["682332c3000000002100c2ab"]],
+  72:["罗马斗兽场","Colosseum, Rome",["682332c3000000002100c2ab"],[["万神殿旁专门店(可买)","Pantheon, Rome"]]],
+  73:["特雷维喷泉","Trevi Fountain, Rome",["682332c3000000002100c2ab"],[["万神殿旁专门店(可买)","Pantheon, Rome"]]],
+  74:["古罗马广场","Roman Forum, Rome",["682332c3000000002100c2ab"],[["万神殿旁专门店(可买)","Pantheon, Rome"]]],
+  75:["西班牙台阶","Spanish Steps, Rome",["682332c3000000002100c2ab"],[["万神殿旁专门店(可买)","Pantheon, Rome"]]],
+  76:["卡比托利欧博物馆","Capitoline Museums, Rome",["682332c3000000002100c2ab"],[["万神殿旁专门店(可买)","Pantheon, Rome"]]],
+  77:["天使之后圣母堂","Santa Maria degli Angeli, Assisi",["682332c3000000002100c2ab"]],
+  78:["圣热纳罗宝藏博物馆","Museum of the Treasure of San Gennaro, Naples",["682332c3000000002100c2ab"]],
+  79:["那不勒斯翁贝托一世长廊","Galleria Umberto I, Naples",["682332c3000000002100c2ab"],[["那不勒斯主教堂(可买)","Cathedral of Santa Maria Assunta, Naples"]]],
+  80:["赫库兰尼姆古城","Archaeological Park of Herculaneum",["682332c3000000002100c2ab"]],
+  81:["阿格里真托神殿谷","Valley of the Temples, Agrigento",["682332c3000000002100c2ab"]],
+  82:["锡拉库萨主教堂广场","Piazza Duomo Siracusa",["682332c3000000002100c2ab"]],
+  85:["塞维利亚大教堂","Catedral de Sevilla",["6878a9c5000000001c0360c3"]],
+  86:["格拉纳达皇家礼拜堂","Royal Chapel of Granada",["6878a9c5000000001c0360c3"]],
+  87:["兰斯大教堂","Cathédrale Notre-Dame de Reims",["692eb9d2000000001e0231ac"]],
+  88:["曼特农城堡","Château de Maintenon",["692eb9d2000000001e0231ac"]],
+  89:["塞尚画室(艾克斯)","Cézanne's studio, Aix-en-Provence",["692eb9d2000000001e0231ac"]],
+  90:["帕多瓦圣安东尼教堂商店","The Basilica of St. Anthony, Padua",["682332c3000000002100c2ab"]],
+  91:["锡耶纳大教堂书店","Siena Cathedral",["682332c3000000002100c2ab"]],
+  92:["梵蒂冈博物馆商店","Vatican Museums",["682332c3000000002100c2ab"]],
+  93:["万神殿及旁专门店","Pantheon, Rome",["682332c3000000002100c2ab"]],
+  94:["米兰大教堂商店","Duomo di Milano",["682332c3000000002100c2ab"]],
+  95:["那不勒斯主教堂博物馆柜台","Cathedral of Santa Maria Assunta, Naples",["66cb33e1000000001d01ba79","682332c3000000002100c2ab"]],
+  96:["巴塞罗那毕加索博物馆","Picasso Museum Barcelona",["6651d14d000000000f00fe54"]],
+  97:["加泰罗尼亚国家美术馆","Museu Nacional d'Art de Catalunya, Barcelona",["6651d14d000000000f00fe54"]],
+  98:["西班牙国立考古博物馆","National Archaeological Museum, Madrid",["6651d14d000000000f00fe54"]],
+  99:["阿兰胡埃斯王宫","Royal Palace of Aranjuez",["6651d14d000000000f00fe54"]],
+  100:["埃斯科里亚尔修道院","Royal Site of San Lorenzo de El Escorial",["6651d14d000000000f00fe54"]],
+  101:["格拉纳达主教座堂","Catedral de Granada",["6651d14d000000000f00fe54"]],
+  102:["阿尔罕布拉宫城内书店","Alhambra Bookstore, Granada",["6651d14d000000000f00fe54"]],
+  103:["圣尼古拉斯观景台","Mirador de San Nicolás, Granada",["6651d14d000000000f00fe54"],[["阿宫城内官方书店(可买)","Alhambra Bookstore, Granada"]]],
+  104:["马拉加主教座堂","Catedral de Málaga",["6651d14d000000000f00fe54"]],
+  105:["阿维拉城墙","Walls of Ávila",["6651d14d000000000f00fe54"]],
+  106:["塞戈维亚城堡","Alcázar de Segovia",["6651d14d000000000f00fe54"]],
+  107:["塞戈维亚古罗马输水道","Segovia Aqueduct",["6651d14d000000000f00fe54"]],
+  108:["赫罗纳主教座堂","Girona Cathedral",["6651d14d000000000f00fe54"]],
+  109:["贝尔维尔城堡","Castillo de Bellver, Palma",["6651d14d000000000f00fe54","67a9880a000000002803474a"],[["帕尔马大教堂","Catedral-Basílica de Santa María de Mallorca"]]],
+  110:["萨拉曼卡 Casa Lis 博物馆","Museo Art Nouveau y Art Déco - Casa Lis, Salamanca",["6651d14d000000000f00fe54"],[["马约尔广场32号(免票问店员)","Pl. Mayor, 32, 37002 Salamanca, Spain"]]],
+  111:["萨拉曼卡大教堂","Salamanca Cathedral",["6651d14d000000000f00fe54"],[["马约尔广场32号(免票问店员)","Pl. Mayor, 32, 37002 Salamanca, Spain"]]],
+  112:["锡拉库萨古希腊剧场","The Greek Theatre of Syracuse",["6651d14d000000000f00fe54"]],
+  113:["谢赫扎耶德大清真寺","Sheikh Zayed Grand Mosque, Abu Dhabi",["6651d14d000000000f00fe54"]],
+  114:["阿布扎比总统府","Qasr Al Watan, Abu Dhabi",["6651d14d000000000f00fe54"]],
+  115:["比萨 Tm Shop","Tm Shop, Via Cardinale Pietro Maffi 35, Pisa",["6a1977c000000000350326dd","6651d14d000000000f00fe54"]],
+  116:["塞维利亚王宫","Royal Alcázar of Seville",["69554adc000000001e0161de","6651d14d000000000f00fe54"]],
+  117:["罗马巴贝里尼宫","Palazzo Barberini, Rome",["682332c3000000002100c2ab","6651d14d000000000f00fe54"]],
+  118:["塞维利亚斗牛场","Plaza de Toros de la Real Maestranza, Sevilla",["69554adc000000001e0161de","6651d14d000000000f00fe54"]],
+  119:["翁布里亚国家美术馆","Galleria Nazionale dell'Umbria, Perugia",["682332c3000000002100c2ab","6651d14d000000000f00fe54"]]
+};
+var ID_TO_MAPNO={
+  "pisa-torre":49,"pisa-miracoli":49,"pisa-galileo":49,
+  "pad-basilica":90,"pad-santo":90,
+  "ven-sanmarco":44,"ven-ducale":44,"ven-rialto":44,"ven-canal":44,"ven-fenice-est":45,"ven-fenice-int":45,
+  "tiv-adriana":70,"tiv-este":69,
+  "mil-dm1":94,"mil-dm2":94,"mil-dm3":94,"mil-dm4":94,"mil-duomo":94,"mil-scala":53,"mil-castello":42,"mil-galleria":58,"mil-vitruviano":43,"mil-gioconda":43,"mil-volo":43,"mil-cenacolo":43,
+  "rom-pantheon":93,"rom-pantheon-int":93,"rom-fori":74,"rom-marcoaurelio":76,"rom-barberini":117,"rom-barberini-stemma":117,"rom-trevi":73,"rom-sanpietro":92,"rom-lupa":76,"rom-colosseo":72,"rom-castel":47,"rom-borghese":46,"rom-apollo":46,
+  "fir-duomo":35,"fir-signoria":34,"fir-pontevecchio":35,"fir-santacroce":35,"fir-venere":38,"fir-venere-volto":38,"fir-cupola":35,"fir-veduta":35,"fir-david":37,"fir-david-testa":37,"fir-medusa":38,"fir-bacco":38,"firenze-santa-maria-novella":35,
+  "vat-cupola":92,"vat-mani":92,"vat-laocoonte":92,"vat-pigna":92,"vat-adamo":92,"vat-dio":92,"vat-ezechiele":92,"vat-isaia":92,"vat-bramante":92,
+  "alt-angelo":38,"alt-pisa":49,"alt-adamo":92,"alt-firenze":35,
+  "barcelona-picasso-painting":96,"paris-notre-dame-side":24,"paris-notre-dame-facade":24,
+  "seville-alcazar-1":116,"seville-alcazar-2":116,
+  "vicenza-signori":54,"vicenza-basilica":54,"montbeliard-chateau":2,"montbeliard-cow":2,
+  "assisi-porziuncola":77,"napoli-porto":79,"madrid-altamira-2":98
+};
+var CITY_DEFAULT_MAPNO={barcelona:8,granada:102,sevilla:116,madrid:13,toledo:6,ronda:4,segovia:106,girona:108,mallorca:109,salamanca:110,burgos:18,aranjuez:99,avila:105,"el-escorial":100,malaga:104,cadiz:5,canarias:14,paris:24,lyon:28,"saint-emilion":31,reims:87,maintenon:88,provence:89,montbeliard:2,pisa:49,padova:90,venezia:44,tivoli:69,milano:94,roma:93,firenze:35,vaticano:92,"la-spezia":62,lucca:63,pompei:39,napoli:95,ercolano:80,assisi:67,genova:61,bologna:48,siena:91,torino:51,perugia:119,verona:59,"san-gimignano":66,taormina:41,siracusa:40,agrigento:81,"san-marino":68,"abu-dhabi":113};
+function resolveMapNo(m){return m.mapNo!=null?m.mapNo:(ID_TO_MAPNO[m.id]||CITY_DEFAULT_MAPNO[m.city]||null)}
+function safeHttpUrl(u){u=(u||"").trim();return /^https?:\/\//i.test(u)?u:""}
+function magnetBuySpots(m){
+  var out=[], seen={};
+  function pushSpot(label,url,icon){if(!url||seen[url])return;seen[url]=1;out.push({label:label,url:url,icon:icon})}
+  var myGm=safeHttpUrl(fieldValue("gmaps"));
+  if(myGm)pushSpot("我保存的地图链接",myGm,"📍");
+  var no=resolveMapNo(m), entry=no?MAPS_LIST[no]:null;
+  if(entry){
+    if(entry[3])entry[3].forEach(function(sp){pushSpot(sp[0],gmapsUrl(sp[1]),"🛍️")});
+    pushSpot(entry[0],gmapsUrl(entry[1]),entry[3]?"📍":"🛍️");
+  }
+  var lmUrl=magnetGmapsUrl(m);
+  var lmLabel=(m.zh&&!/^花纹/.test(m.zh))?m.zh+"（景点位置）":cityZh(m.city)+"（城市地图）";
+  pushSpot(lmLabel,lmUrl,"📍");
+  return out;
+}
+function magnetXhsLinks(m){
+  var out=[], seen={};
+  function pushXhs(label,url,isSearch){if(!url||seen[url])return;seen[url]=1;out.push({label:label,url:url,isSearch:!!isSearch})}
+  var myXhs=safeHttpUrl(fieldValue("xhs"));
+  if(myXhs)pushXhs("我补充的小红书帖",myXhs,false);
+  var no=resolveMapNo(m), entry=no?MAPS_LIST[no]:null;
+  if(entry&&entry[2]){
+    entry[2].forEach(function(pid){
+      pushXhs(XHS_POSTS[pid]||"相关小红书帖子","https://www.xiaohongshu.com/explore/"+pid,false);
+    });
+  }
+  var kw="玻璃冰箱贴 "+(m.city==="other"?"意大利":cityZh(m.city))+(!/^花纹/.test(m.zh)?" "+m.zh.replace(/[（(][^）)]*[）)]/g,""):"");
+  pushXhs("小红书搜同款","https://www.xiaohongshu.com/search_result?keyword="+encodeURIComponent(kw.trim()),true);
+  return out;
+}
+var EXTRA_FIELDS=[
+  {key:"xhs",label:"小红书帖子链接（可选）",placeholder:"粘贴 https://www.xiaohongshu.com/explore/..."},
+  {key:"gmaps",label:"Google Maps 链接（可选）",placeholder:"粘贴 https://maps.app.goo.gl/..."}
+];
 function idx(){for(var i=0;i<MAGNETS.length;i++)if(MAGNETS[i].id===state.sel)return i;return 0}
 function fieldValue(k){var my=notes[state.sel]||{};return my[k]!=null?my[k]:(k==="trip"?DEFAULT_TRIP:"")}
+function renderDetailLinks(m){
+  var spots=magnetBuySpots(m), xhs=magnetXhsLinks(m);
+  var gm=$("dgmaps");
+  if(spots.length){gm.href=spots[0].url;gm.title="在 Google Maps 打开："+spots[0].label}
+  var xb=$("dxhs");
+  if(xhs.length){xb.href=xhs[0].url;xb.textContent=(xhs[0].isSearch?"🔍 小红书搜同款 ↗":"📕 "+xhs[0].label+" ↗");xb.title=xhs[0].label}
+  var mapRow=$("dmaplinks");
+  if(mapRow){
+    mapRow.innerHTML="";
+    spots.forEach(function(sp){
+      mapRow.appendChild(el("a",{cls:"pill-link pill-map",href:sp.url,target:"_blank",rel:"noopener noreferrer",text:sp.icon+" "+sp.label+" ↗"}));
+    });
+  }
+  var xhsRow=$("dxhslinks");
+  if(xhsRow){
+    xhsRow.innerHTML="";
+    xhs.forEach(function(lk){
+      xhsRow.appendChild(el("a",{cls:"pill-link"+(lk.isSearch?"":" pill-xhs"),href:lk.url,target:"_blank",rel:"noopener noreferrer",text:(lk.isSearch?"🔍 ":"📕 ")+lk.label+" ↗"}));
+    });
+  }
+}
 function drawDetail(){
   var i=idx(),m=MAGNETS[i];
   $("dtitle").textContent="专题："+m.zh+" "+m.it;
   $("pos").textContent=(i+1)+" / "+MAGNETS.length;
-  var gm=$("dgmaps");gm.href=magnetGmapsUrl(m);gm.title="在 Google Maps 中搜索 "+m.zh;
   var dsrc=imgSrc(m);$("dimg").style.display=dsrc?"":"none";$("dimg").src=dsrc;$("dimg").alt=m.zh;$("dnoimg").style.display=dsrc?"none":"";
   var dc=$("dcard");dc.innerHTML="";
   if(m.card&&IMG[m.card]){dc.appendChild(el("img",{src:IMG[m.card],alt:"原装卡片"}));dc.appendChild(el("div",{cls:"faint",style:"flex:1 1 120px;font-size:12px",text:"原装卡片："+(CARD_TEXT[m.series]||"")}))}
@@ -601,14 +798,19 @@ function drawDetail(){
   if(m.buy)rows.push(["购买信息",m.buy]);
   if(m.mapNo!=null)rows.push(["地图编号","#"+m.mapNo]);
   rows.forEach(function(r){p.appendChild(el("dt",{text:r[0]}));p.appendChild(el("dd",{text:r[1]}))});
+  p.appendChild(el("dt",{text:"购贴 / 景点地图"}));
+  p.appendChild(el("dd",null,[el("div",{cls:"pill-row",id:"dmaplinks"})]));
+  p.appendChild(el("dt",{text:"对应小红书"}));
+  p.appendChild(el("dd",null,[el("div",{cls:"pill-row",id:"dxhslinks"})]));
+  renderDetailLinks(m);
   var st=$("dstory");st.innerHTML="";(m.story||[]).forEach(function(t){st.appendChild(el("p",{text:t}))});
   var hl=$("dhl");hl.innerHTML="";(m.hl||[]).forEach(function(t){hl.appendChild(el("li",{text:t}))});
   $("storysec").style.display=(m.story&&m.story.length)?"":"none";
   $("hlsec").style.display=(m.hl&&m.hl.length)?"":"none";
   var f=$("fields");f.innerHTML="";
-  FIELDS.filter(function(x){return x.key!=="story"}).forEach(function(x){
+  FIELDS.filter(function(x){return x.key!=="story"}).concat(EXTRA_FIELDS).forEach(function(x){
     var inp=el("input",{type:"text",placeholder:x.placeholder});inp.value=fieldValue(x.key);
-    inp.addEventListener("input",function(){setField(x.key,inp.value)});
+    inp.addEventListener("input",function(){setField(x.key,inp.value);if(x.key==="xhs"||x.key==="gmaps")renderDetailLinks(MAGNETS[idx()])});
     f.appendChild(el("label",{cls:"f"},[el("span",{text:x.label}),inp]));
   });
   $("fstory").value=fieldValue("story");
